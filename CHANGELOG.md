@@ -4,6 +4,8 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 
 ## [Sin publicar]
 
+## [1.0.13] - 2026-12-06
+
 ### Cambios
 - Dependencias al día: `windows` y `windows-core` 0.62, `png` 0.18 y `base64` 0.23, las mismas que ya usa Tauri (antes había dos copias de cada una). Publicación con `tauri-action` v1.
 
@@ -135,7 +137,8 @@ Primera versión pública.
 - **Actualizaciones automáticas** desde GitHub Releases, firmadas: el Island avisa cuando hay una versión nueva.
 - **API local** (`127.0.0.1:47800`) para que cualquier app o script muestre actividades con progreso y botones en el Island.
 
-[Sin publicar]: https://github.com/afedo-al/mareola/compare/v1.0.12...HEAD
+[Sin publicar]: https://github.com/afedo-al/mareola/compare/v1.0.13...HEAD
+[1.0.13]: https://github.com/afedo-al/mareola/compare/v1.0.12...v1.0.13
 [1.0.12]: https://github.com/afedo-al/mareola/compare/v1.0.11...v1.0.12
 [1.0.11]: https://github.com/afedo-al/mareola/compare/v1.0.10...v1.0.11
 [1.0.10]: https://github.com/afedo-al/mareola/compare/v1.0.9...v1.0.10
