@@ -104,6 +104,8 @@ pub fn on_action(app: &AppHandle, action: &str) {
         }
     }
     if action == "install" {
+        // La pantalla de carga sale al instante, antes de volver a consultar.
+        progress(app, "Preparando la actualización…", None);
         let app = app.clone();
         tauri::async_runtime::spawn(async move {
             let _ = install(&app).await;
@@ -127,6 +129,27 @@ fn progress(app: &AppHandle, title: &str, value: Option<f64>) {
     let _ = app.emit_to("island", "activity-upsert", activity);
 }
 
+fn failed(app: &AppHandle, reason: &str) {
+    let _ = app.emit_to(
+        "island",
+        "activity-upsert",
+        serde_json::json!({
+            "id": ACTIVITY_ID,
+            "source": "Mareola",
+            "title": "No se pudo actualizar",
+            "subtitle": reason,
+            "icon": "!",
+            "accent": "#f87171",
+            "priority": 35,
+            "ttl": 120,
+            "actions": [
+                { "id": "install", "label": "Reintentar" },
+                { "id": "later", "label": "Cerrar" }
+            ]
+        }),
+    );
+}
+
 /// Hay una instalación en curso (desde el Island o desde Ajustes).
 static INSTALLING: AtomicBool = AtomicBool::new(false);
 
@@ -136,6 +159,11 @@ async fn install(app: &AppHandle) -> Result<(), String> {
     }
     let result = install_inner(app).await;
     INSTALLING.store(false, Ordering::SeqCst);
+    // Un fallo nunca deja la pantalla de carga puesta: se cambia por un aviso
+    // con «Reintentar» (que vuelve a empezar) y «Cerrar».
+    if let Err(e) = &result {
+        failed(app, e);
+    }
     result
 }
 
@@ -168,10 +196,7 @@ async fn install_inner(app: &AppHandle) -> Result<(), String> {
             || {},
         )
         .await
-        .map_err(|e| {
-            progress(app, "No se pudo descargar la actualización", None);
-            e.to_string()
-        })?;
+        .map_err(|e| format!("No se pudo descargar ({e})"))?;
 
     // El instalador cierra la app sin pasar por la salida normal: antes,
     // devolver la barra de Windows y liberar el espacio de los docks.
@@ -180,8 +205,7 @@ async fn install_inner(app: &AppHandle) -> Result<(), String> {
     if let Err(e) = update.install(bytes) {
         // Si falló, todo vuelve a como estaba.
         crate::restore_layout(app);
-        progress(app, "No se pudo instalar la actualización", None);
-        return Err(e.to_string());
+        return Err(format!("No se pudo instalar ({e})"));
     }
     app.restart();
 }

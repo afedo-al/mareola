@@ -3564,3 +3564,141 @@
     transform: rotate(360deg);
   }
 }
+
+/* ---------- Actualización ---------- */
+
+/* Botón bajo las pestañas: «Mareola X disponible · Actualizar». */
+.update-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  margin: 0 0 10px;
+  padding: 0 6px 0 8px;
+  border: none;
+  border-radius: 12px;
+  background: rgb(52 211 153 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(52 211 153 / 0.28);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+  transition: background 0.15s;
+}
+
+.update-banner:hover {
+  background: rgb(52 211 153 / 0.2);
+}
+
+.update-banner-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgb(52 211 153 / 0.2);
+  color: #34d399;
+  font-size: 12px;
+}
+
+.update-banner-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.update-banner-cta {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 9px;
+  background: #34d399;
+  color: #04140d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Pantalla de carga mientras se descarga e instala. */
+.updating {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  height: 100%;
+  padding: 0 18px;
+}
+
+.updating-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.updating-spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgb(52 211 153 / 0.25);
+  border-top-color: #34d399;
+  animation: updating-spin 0.9s linear infinite;
+}
+
+@keyframes updating-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.updating-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.updating-pct {
+  flex: none;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.updating-bar {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.updating-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: #34d399;
+}
+
+/* Sin porcentaje conocido (preparando o instalando): un tramo que va y viene. */
+.updating-bar.indeterminate .updating-fill {
+  animation: updating-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes updating-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}

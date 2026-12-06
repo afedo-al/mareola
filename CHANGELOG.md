@@ -5,6 +5,8 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 ## [Sin publicar]
 
 ### Cambios
+- Al abrir el Island con una actualización pendiente aparece arriba el botón «Mareola X disponible · Actualizar»: con un clic empieza a actualizarse y el Island muestra una pantalla de carga con el porcentaje de descarga y luego «Instalando…». Si algo falla, se ve el motivo con «Reintentar».
+- La actualización se instala en silencio: ya no se abre la ventana del instalador; el progreso se ve solo en el Island y Mareola se vuelve a abrir sola.
 - Las actualizaciones se buscan cada 15 minutos (antes cada 2 h): una versión nueva se anuncia sola poco después de publicarse, sin tener que buscarla a mano. Cada versión se anuncia una sola vez.
 
 ## [1.0.11] - 2026-12-06

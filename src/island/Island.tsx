@@ -21,7 +21,7 @@ import { useDeviceAlerts, useFullscreen, useTuck, useLowBattery } from "./useAle
 import { SkyScene } from "./SkyScene";
 import { TabScene } from "./TabScene";
 
-type Mode = "compact" | "music" | "active" | "hud" | "charging" | "expanded";
+type Mode = "compact" | "music" | "active" | "hud" | "charging" | "updating" | "expanded";
 type Tab = "today" | "now" | "calendar" | "files" | "control";
 /** Devuelve true si la acción se resolvió dentro del Island. */
 type ActionHandler = (activityId: string, actionId: string) => boolean;
@@ -30,13 +30,18 @@ const TOP = 6;
 const EXPANDED_W = 440;
 const SAT_GAP = 8;
 const CHROME_H = 14 + 32 + 12 + 16; // padding + pestañas + separación + padding
+const UPDATE_BANNER_H = 46; // botón «Actualizar» bajo las pestañas
 const PILLS: Record<Exclude<Mode, "expanded">, { w: number; h: number }> = {
   compact: { w: 196, h: 34 },
   music: { w: 320, h: 38 },
   active: { w: 320, h: 40 },
   hud: { w: 250, h: 38 },
   charging: { w: 236, h: 38 },
+  updating: { w: 340, h: 60 },
 };
+
+/** Actividad propia de la app que anuncia (y sigue) una actualización. */
+const UPDATE_ID = "mareola-update";
 
 /** Píldora de música con hora y batería (estilo «Live Activity», dos líneas). */
 const LIVE_PILL = { w: 340, h: 52 };
@@ -178,14 +183,24 @@ export function Island() {
     [pomodoro, external, tasks.reminders, deviceAlerts, lowBattery],
   );
   const top = activities[0];
+  // Actualización: con botones es el anuncio; sin ellos, ya se está instalando.
+  const update = activities.find((a) => a.id === UPDATE_ID);
+  const offer = update?.actions?.length ? update : null;
+  const updating = update && !offer ? update : null;
+  // Abierto, el anuncio va en su propio botón de arriba: no se repite en la lista.
+  const listed = useMemo(
+    () => (offer ? activities.filter((a) => a.id !== UPDATE_ID) : activities),
+    [activities, offer],
+  );
   const pulse = useArrivalPulse(activities);
   const chargingFlash = useChargingFlash(system);
 
   // Orden de importancia: abierto > volumen/brillo > cargador > actividad urgente
   // > música > actividad > reposo.
   const urgent = top && (top.priority ?? 0) > 0;
-  const mode: Mode =
-    hover || shelf.dragging
+  const mode: Mode = updating
+    ? "updating"
+    : hover || shelf.dragging
       ? "expanded"
       : hud
         ? "hud"
@@ -232,18 +247,19 @@ export function Island() {
       content = shelf.items.length && !shelf.dragging ? Math.min(2, Math.ceil(shelf.items.length / 6)) * 66 + 34 : 110;
     else if (media) {
       // Con la letra abierta no caben actividades debajo.
-      const shown = activities.slice(0, showLyrics ? 0 : 2);
+      const shown = listed.slice(0, showLyrics ? 0 : 2);
       content = 156 + (showLyrics ? 160 : 0) + (shown.length ? 10 + shown.length * 46 + actionRows(shown) : 0);
     } else {
-      const shown = activities.slice(0, 3);
+      const shown = listed.slice(0, 3);
       content = 48 + (shown.length ? shown.length * 46 + actionRows(shown) : 40);
     }
-    return { w: EXPANDED_W, h: CHROME_H + content, r: 32 };
+    return { w: EXPANDED_W, h: CHROME_H + content + (offer ? UPDATE_BANNER_H : 0), r: 32 };
   }, [
     mode,
     tab,
     media,
-    activities,
+    listed,
+    offer,
     weather,
     shelf.items.length,
     shelf.dragging,
@@ -465,6 +481,26 @@ export function Island() {
               </motion.div>
             )}
 
+            {mode === "updating" && updating && (
+              <motion.div key="updating" className="updating" {...fade}>
+                <div className="updating-head">
+                  <span className="updating-spinner" aria-hidden="true" />
+                  <span className="updating-title">{updating.title}</span>
+                  {updating.progress !== undefined && (
+                    <span className="updating-pct">{Math.round(updating.progress * 100)}%</span>
+                  )}
+                </div>
+                <div className={`updating-bar ${updating.progress === undefined ? "indeterminate" : ""}`}>
+                  <motion.span
+                    className="updating-fill"
+                    initial={false}
+                    animate={{ width: updating.progress === undefined ? "30%" : `${updating.progress * 100}%` }}
+                    transition={{ duration: 0.3, ease: "easeOut" }}
+                  />
+                </div>
+              </motion.div>
+            )}
+
             {mode === "active" && top && (
               <motion.div key={`active-${top.id}`} className="row" {...fade}>
                 {top.id === "pomodoro-done" && <Burst />}
@@ -523,6 +559,26 @@ export function Island() {
                   </button>
                 </div>
 
+                {offer && (
+                  <motion.button
+                    type="button"
+                    className="update-banner"
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() =>
+                      invoke("activity_action", {
+                        activityId: UPDATE_ID,
+                        actionId: offer.actions?.[0]?.id ?? "install",
+                      }).catch(() => {})
+                    }
+                  >
+                    <span className="update-banner-icon" aria-hidden="true">
+                      ⬆
+                    </span>
+                    <span className="update-banner-text">{offer.title}</span>
+                    <span className="update-banner-cta">{offer.actions?.[0]?.label ?? "Actualizar"}</span>
+                  </motion.button>
+                )}
+
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.div key={tab} className="panel" {...fade}>
                     {tab === "now" && (
@@ -532,7 +588,7 @@ export function Island() {
                         lyricsOpen={showLyrics}
                         onToggleLyrics={() => setLyricsOpen((o) => !o)}
                         visualizer={settings.visualizer}
-                        activities={activities}
+                        activities={listed}
                         now={now}
                         time={time}
                         weather={wx && weather ? `${wx.icon} ${weather.temp}° · ${wx.label}` : null}

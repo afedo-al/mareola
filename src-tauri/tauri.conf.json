@@ -82,7 +82,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQxMDE1NTNFMTFBMDFGREEKUldUYUg2QVJQbFVCUVVDc1F4WXhvbXBJN2s5MDBvNUlKZTVaSVhFY0phR3dMUUJzWkRxNzQwWDgK",
       "endpoints": ["https://github.com/afedo-al/mareola/releases/latest/download/latest.json"],
-      "windows": { "installMode": "passive" }
+      "windows": { "installMode": "quiet" }
     }
   }
 }
