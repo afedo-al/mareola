@@ -4,6 +4,8 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 
 ## [Sin publicar]
 
+## [1.0.10] - 2026-12-06
+
 ### Cambios
 - Más fluido con música: la letra y las barras del visualizador comparten un mismo reloj (~30 por segundo) y se pintan en el mismo fotograma; antes iban por separado. Cerca de un tercio menos de CPU con letra y visualizador a la vez.
 
@@ -118,7 +120,8 @@ Primera versión pública.
 - **Actualizaciones automáticas** desde GitHub Releases, firmadas: el Island avisa cuando hay una versión nueva.
 - **API local** (`127.0.0.1:47800`) para que cualquier app o script muestre actividades con progreso y botones en el Island.
 
-[Sin publicar]: https://github.com/afedo-al/mareola/compare/v1.0.9...HEAD
+[Sin publicar]: https://github.com/afedo-al/mareola/compare/v1.0.10...HEAD
+[1.0.10]: https://github.com/afedo-al/mareola/compare/v1.0.9...v1.0.10
 [1.0.9]: https://github.com/afedo-al/mareola/compare/v1.0.8...v1.0.9
 [1.0.8]: https://github.com/afedo-al/mareola/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/afedo-al/mareola/compare/v1.0.6...v1.0.7
