@@ -4,6 +4,9 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 
 ## [Sin publicar]
 
+### Arreglos
+- El fondo de la pestaña Música ya no gira: al girar asomaban las esquinas de la carátula (una franja diagonal) y obligaba a repintar el Island abierto en cada fotograma.
+
 ## [1.0.10] - 2026-12-06
 
 ### Cambios

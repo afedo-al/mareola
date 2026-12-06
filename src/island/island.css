@@ -3375,16 +3375,9 @@
   width: 160%;
   height: 160%;
   object-fit: cover;
-  /* Ya viene desenfocada (TabScene la prepara una vez por canción). */
-  animation:
-    art-spin 60s linear infinite,
-    art-in 0.8s ease both;
-}
-
-@keyframes art-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  /* Ya viene desenfocada (TabScene la prepara una vez por canción). Quieta:
+     al girar asomaban sus esquinas y obligaba a repintar en cada fotograma. */
+  animation: art-in 0.8s ease both;
 }
 
 @keyframes art-in {
