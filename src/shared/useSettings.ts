@@ -43,6 +43,7 @@ export interface Settings {
   onboarded: boolean;
   autostart: boolean;
   components: Components;
+  islandMakeWay: boolean;
 }
 
 /** Qué se usa: Island y dock, solo el Island o solo el dock. */
@@ -107,6 +108,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   autostart: false,
   components: "both",
+  islandMakeWay: true,
 };
 
 function systemPrefersLight() {

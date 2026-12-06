@@ -38,7 +38,7 @@ export function Preview() {
       {cards.map((c, i) => (
         <motion.div
           key={c.hwnd}
-          className="card shine"
+          className="card"
           style={{ left: c.x, top: c.y, width: c.w, height: c.h }}
           initial={{ opacity: 0, y: 10, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}

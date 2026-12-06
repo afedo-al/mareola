@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getVersion } from "@tauri-apps/api/app";
 import { useSettings, type Settings, type WidgetKind } from "../shared/useSettings";
 
-type Section = "general" | "island" | "dock";
+type Section = "general" | "island" | "dock" | "about";
 
 const SECTIONS: { id: Section; label: string; icon: string }[] = [
   {
@@ -14,6 +14,7 @@ const SECTIONS: { id: Section; label: string; icon: string }[] = [
   },
   { id: "island", label: "Island", icon: "M7 4h10a4 4 0 0 1 0 8H7a4 4 0 0 1 0-8zM5 17h14M8 20h8" },
   { id: "dock", label: "Dock", icon: "M3 16h18v4H3zM6 12h3v4H6zM10.5 9h3v7h-3zM15 11h3v5h-3z" },
+  { id: "about", label: "Acerca de", icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01" },
 ];
 
 const ACCENTS = ["#6e8bff", "#a78bfa", "#f472b6", "#fb7185", "#fb923c", "#facc15", "#34d399", "#22d3ee"];
@@ -26,7 +27,7 @@ export function SettingsApp() {
     <div className="settings">
       <aside>
         <div className="brand">
-          <span className="brand-pill" />
+          <span className="logo-mark" aria-hidden="true" />
           <span>Mareola</span>
         </div>
         <nav>
@@ -60,6 +61,7 @@ export function SettingsApp() {
             {section === "general" && <General s={settings} update={update} />}
             {section === "island" && <IslandSection s={settings} update={update} />}
             {section === "dock" && <DockSection s={settings} update={update} />}
+            {section === "about" && <AboutSection />}
           </motion.div>
         </AnimatePresence>
       </main>
@@ -72,7 +74,7 @@ type Props = { s: Settings; update: (p: Partial<Settings>) => void };
 function General({ s, update }: Props) {
   return (
     <>
-      <h1>General</h1>
+      <PageHeader title="General" subtitle="Qué se muestra, apariencia e inicio." />
       <Group title="Qué usar">
         <Row label="Mostrar" hint="Qué se ve en tu escritorio.">
           <Segmented
@@ -115,68 +117,6 @@ function General({ s, update }: Props) {
             </label>
           </div>
         </Row>
-      </Group>
-      <Group title="Estilo del Island">
-        <StylePicker
-          value={s.islandStyle}
-          onChange={(islandStyle) => update({ islandStyle })}
-          options={[
-            ["classic", "Clásico", "Negro puro, como una muesca"],
-            ["glass", "Vidrio", "Translúcido con brillo"],
-            ["neon", "Neón", "Borde de color que gira"],
-            ["aurora", "Aurora", "Luces que se mueven"],
-            ["holo", "Holo", "Tornasol iridiscente"],
-            ["outline", "Contorno", "Transparente con borde"],
-            ["gradient", "Degradado", "Tu color de acento, en movimiento"],
-            ["sunset", "Atardecer", "Naranja, rosa y violeta"],
-            ["pearl", "Perla", "Blanco nacarado"],
-            ["terminal", "Terminal", "Verde de consola"],
-          ]}
-          kind="island"
-        />
-      </Group>
-      <Group title="Forma del Island">
-        <StylePicker
-          value={s.islandShape}
-          onChange={(islandShape) => update({ islandShape })}
-          options={[
-            ["pill", "Píldora", "Flotando bajo el borde"],
-            ["notch", "Muesca", "Pegada arriba, como un portátil"],
-            ["squircle", "Suave", "Esquinas menos redondas"],
-          ]}
-          kind="shape"
-        />
-      </Group>
-      <Group title="Estilo del Dock">
-        <StylePicker
-          value={s.dockStyle}
-          onChange={(dockStyle) => update({ dockStyle })}
-          options={[
-            ["glass", "Vidrio", "Oscuro translúcido"],
-            ["solid", "Sólido", "Opaco, más contraste"],
-            ["minimal", "Minimal", "Solo iconos"],
-            ["neon", "Neón", "Borde de color que gira"],
-            ["holo", "Holo", "Tornasol iridiscente"],
-            ["aurora", "Aurora", "Luces que ondulan dentro"],
-            ["ambient", "Ambiente", "Del color de la carátula"],
-            ["frost", "Escarcha", "Vidrio claro con reflejos"],
-          ]}
-          kind="dock"
-        />
-      </Group>
-      <Group title="Forma del Dock">
-        <StylePicker
-          value={s.dockLayout}
-          onChange={(dockLayout) => update({ dockLayout })}
-          options={[
-            ["floating", "Flotante", "Centrado, como siempre"],
-            ["full", "Barra completa", "De lado a lado"],
-            ["split", "Cápsulas", "Burbujas separadas"],
-          ]}
-          kind="docklayout"
-        />
-      </Group>
-      <Group title="Movimiento">
         <Row label="Animaciones" hint="Reducidas: sin rebotes, giros ni destellos.">
           <Segmented
             value={s.motion}
@@ -186,6 +126,9 @@ function General({ s, update }: Props) {
             ]}
             onChange={(motion) => update({ motion })}
           />
+        </Row>
+        <Row label="Reloj de 24 horas">
+          <Toggle on={s.clock24} onChange={(clock24) => update({ clock24 })} />
         </Row>
       </Group>
       <Group title="Inicio">
@@ -198,13 +141,29 @@ function General({ s, update }: Props) {
           </button>
         </Row>
       </Group>
+    </>
+  );
+}
+
+function AboutSection() {
+  const [version, setVersion] = useState("");
+  useEffect(() => {
+    getVersion()
+      .then(setVersion)
+      .catch(() => {});
+  }, []);
+  return (
+    <>
+      <PageHeader title="Acerca de" subtitle="Versión, actualizaciones y créditos." />
+      <div className="about-hero">
+        <span className="logo-mark large" aria-hidden="true" />
+        <div>
+          <strong>Mareola</strong>
+          <span>{version ? `Versión ${version}` : " "}</span>
+        </div>
+      </div>
       <Group title="Actualizaciones">
         <UpdateRow />
-      </Group>
-      <Group title="Reloj">
-        <Row label="Formato de 24 horas">
-          <Toggle on={s.clock24} onChange={(clock24) => update({ clock24 })} />
-        </Row>
       </Group>
       <Group title="Créditos">
         <Row
@@ -228,6 +187,15 @@ function General({ s, update }: Props) {
         </Row>
       </Group>
     </>
+  );
+}
+
+function PageHeader({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <header className="page-header">
+      <h1>{title}</h1>
+      <p>{subtitle}</p>
+    </header>
   );
 }
 
@@ -325,7 +293,38 @@ function StylePicker<T extends string>({
 function IslandSection({ s, update }: Props) {
   return (
     <>
-      <h1>Island</h1>
+      <PageHeader title="Island" subtitle="Estilo, música, widgets y avisos." />
+      <Group title="Estilo">
+        <StylePicker
+          value={s.islandStyle}
+          onChange={(islandStyle) => update({ islandStyle })}
+          options={[
+            ["classic", "Clásico", "Negro puro, como una muesca"],
+            ["glass", "Vidrio", "Translúcido con brillo"],
+            ["neon", "Neón", "Borde de color que gira"],
+            ["aurora", "Aurora", "Luces que se mueven"],
+            ["holo", "Holo", "Tornasol iridiscente"],
+            ["outline", "Contorno", "Transparente con borde"],
+            ["gradient", "Degradado", "Tu color de acento, en movimiento"],
+            ["sunset", "Atardecer", "Naranja, rosa y violeta"],
+            ["pearl", "Perla", "Blanco nacarado"],
+            ["terminal", "Terminal", "Verde de consola"],
+          ]}
+          kind="island"
+        />
+      </Group>
+      <Group title="Forma">
+        <StylePicker
+          value={s.islandShape}
+          onChange={(islandShape) => update({ islandShape })}
+          options={[
+            ["pill", "Píldora", "Flotando bajo el borde"],
+            ["notch", "Muesca", "Pegada arriba, como un portátil"],
+            ["squircle", "Suave", "Esquinas menos redondas"],
+          ]}
+          kind="shape"
+        />
+      </Group>
       <Group title="Música">
         <Row label="Visualizador de audio" hint="Barras que reaccionan al sonido real del sistema.">
           <Toggle on={s.visualizer} onChange={(visualizer) => update({ visualizer })} />
@@ -382,24 +381,16 @@ function IslandSection({ s, update }: Props) {
         <Row label="Indicador de volumen" hint="El Island muestra el nivel al cambiar el volumen.">
           <Toggle on={s.volumeHud} onChange={(volumeHud) => update({ volumeHud })} />
         </Row>
-        <Row
-          label="Reemplazar el indicador de Windows"
-          hint="Las teclas de volumen las maneja la app, así no aparece el aviso nativo."
-        >
+        <Row label="Reemplazar el indicador de Windows" hint="Las teclas de volumen las gestiona Mareola.">
           <Toggle on={s.customVolumeKeys} onChange={(customVolumeKeys) => update({ customVolumeKeys })} />
         </Row>
         <Row label="Indicador de brillo" hint="El Island muestra el nivel al cambiar el brillo (teclas Fn).">
           <Toggle on={s.brightnessHud} onChange={(brightnessHud) => update({ brightnessHud })} />
         </Row>
-      </Group>
-      <Group title="Más avisos">
-        <Row
-          label="Dispositivos"
-          hint="Avisa al conectar o retirar un USB y al cambiar la salida de audio (auriculares, Bluetooth…)."
-        >
+        <Row label="Dispositivos" hint="USB y cambios de salida de audio.">
           <Toggle on={s.deviceAlerts} onChange={(deviceAlerts) => update({ deviceAlerts })} />
         </Row>
-        <Row label="Batería baja" hint="Avisa al bajar de este nivel, y cada 5 % menos, si no está cargando.">
+        <Row label="Batería baja" hint="Avisa al bajar de este nivel.">
           <Select
             value={String(s.lowBattery)}
             options={[
@@ -413,11 +404,16 @@ function IslandSection({ s, update }: Props) {
             onChange={(v) => update({ lowBattery: Number(v) })}
           />
         </Row>
+      </Group>
+      <Group title="Comportamiento">
         <Row
           label="Apartarse en pantalla completa"
-          hint="En juegos, vídeos o presentaciones, el Island y el dock se esconden. Acerca el cursor al borde para verlos."
+          hint="En juegos, vídeos o presentaciones. Acerca el cursor al borde para verlo."
         >
           <Toggle on={s.hideInFullscreen} onChange={(hideInFullscreen) => update({ hideInFullscreen })} />
+        </Row>
+        <Row label="Apartarse de las ventanas" hint="En navegadores y apps con pestañas arriba.">
+          <Toggle on={s.islandMakeWay} onChange={(islandMakeWay) => update({ islandMakeWay })} />
         </Row>
       </Group>
       <Group title="Clima">
@@ -445,7 +441,36 @@ function IslandSection({ s, update }: Props) {
 function DockSection({ s, update }: Props) {
   return (
     <>
-      <h1>Dock</h1>
+      <PageHeader title="Dock" subtitle="Estilo, comportamiento y contenido." />
+      <Group title="Estilo">
+        <StylePicker
+          value={s.dockStyle}
+          onChange={(dockStyle) => update({ dockStyle })}
+          options={[
+            ["glass", "Vidrio", "Sobrio, con borde fino"],
+            ["solid", "Sólido", "Opaco, más contraste"],
+            ["minimal", "Minimal", "Solo iconos"],
+            ["neon", "Neón", "Borde de color que gira"],
+            ["holo", "Holo", "Tornasol iridiscente"],
+            ["aurora", "Aurora", "Luces que ondulan dentro"],
+            ["ambient", "Ambiente", "Del color de la carátula"],
+            ["frost", "Escarcha", "Vidrio claro con reflejos"],
+          ]}
+          kind="dock"
+        />
+      </Group>
+      <Group title="Forma">
+        <StylePicker
+          value={s.dockLayout}
+          onChange={(dockLayout) => update({ dockLayout })}
+          options={[
+            ["floating", "Flotante", "Centrado, como siempre"],
+            ["full", "Barra completa", "De lado a lado"],
+            ["split", "Cápsulas", "Burbujas separadas"],
+          ]}
+          kind="docklayout"
+        />
+      </Group>
       <Group title="Comportamiento">
         <Row label="Ocultar la barra de tareas de Windows" hint="El dock la reemplaza. Se restaura al salir.">
           <Toggle on={s.hideTaskbar} onChange={(hideTaskbar) => update({ hideTaskbar })} />

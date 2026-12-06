@@ -79,6 +79,9 @@ pub struct Settings {
     pub autostart: bool,
     /// Qué se usa: "both" (Island y dock) | "island" (solo Island) | "dock" (solo dock).
     pub components: String,
+    /// El Island se recoge en una rayita cuando una ventana llega al borde de
+    /// arriba (p. ej. las pestañas de Chrome maximizado).
+    pub island_make_way: bool,
 }
 
 pub const WIDGETS: [&str; 7] = ["weather", "worldclock", "moon", "battery", "system", "pomodoro", "nexttask"];
@@ -126,6 +129,7 @@ impl Default for Settings {
             onboarded: false,
             autostart: false,
             components: "both".into(),
+            island_make_way: true,
         }
     }
 }

@@ -36,8 +36,10 @@ interface Item {
 }
 
 const BASE = 44;
-const MAX = 58;
-const RANGE = 150;
+// Ampliación sutil: solo crece el icono bajo el cursor y un poco sus vecinos.
+const MAX = 52;
+const RANGE = 110;
+const SHEEN_STYLES = ["neon", "holo", "aurora", "ambient"];
 const spring = { type: "spring", stiffness: 500, damping: 30 } as const;
 
 const keyOf = (path: string) => path.toLowerCase();
@@ -188,7 +190,8 @@ export function Dock() {
   const layout = settings.dockLayout;
   const split = layout === "split";
   const edge = settings.dockStyle === "neon" ? "neon-edge" : settings.dockStyle === "holo" ? "holo-edge" : "";
-  const surface = `surface shine ${edge}`;
+  // El canto de luz («shine») solo en los estilos llamativos; los sobrios llevan un borde fino.
+  const surface = `surface ${SHEEN_STYLES.includes(settings.dockStyle) ? "shine" : ""} ${edge}`;
   const layers = <SurfaceLayers style={settings.dockStyle} sheenKey={visible ? "on" : "off"} />;
   const seg = (name: string) => (split ? `dock-seg ${surface} seg-${name}` : `dock-seg seg-${name}`);
 
@@ -276,7 +279,8 @@ function SurfaceLayers({ style, sheenKey }: { style: string; sheenKey: string })
           <i className="dock-aurora d3" />
         </>
       )}
-      {style !== "minimal" && <span className="dock-sheen" key={sheenKey} />}
+      {/* El reflejo al aparecer, solo en los estilos llamativos. */}
+      {SHEEN_STYLES.includes(style) && <span className="dock-sheen" key={sheenKey} />}
     </span>
   );
 }
@@ -427,12 +431,6 @@ function StartButton({ mouseX }: { mouseX: MotionValue<number> }) {
       whileTap={{ scale: 0.88 }}
     >
       <svg viewBox="0 0 22 22" aria-hidden="true">
-        <defs>
-          <linearGradient id="start-g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#7dd3fc" />
-            <stop offset="1" stopColor="#6e8bff" />
-          </linearGradient>
-        </defs>
         <rect x="1" y="1" width="9.4" height="9.4" rx="2" />
         <rect x="11.6" y="1" width="9.4" height="9.4" rx="2" />
         <rect x="1" y="11.6" width="9.4" height="9.4" rx="2" />
@@ -485,6 +483,7 @@ function DockItem({
 }) {
   const { ref, size } = useMagnify(mouseX);
   const [bounce, setBounce] = useState(0);
+  const [launching, setLaunching] = useState(false);
   const hoverTimer = useRef<number>(undefined);
   const running = item.windows.length > 0;
   const active = item.windows.some((w) => w.active);
@@ -492,8 +491,16 @@ function DockItem({
 
   const launch = () => {
     setBounce((b) => b + 1);
+    setLaunching(true);
     invoke("launch_app", { path: item.path }).catch(() => {});
   };
+  // Mientras la app arranca, su indicador «respira»; se detiene al aparecer su
+  // ventana (o a los pocos segundos, si no llega a abrir ninguna).
+  useEffect(() => {
+    if (!launching) return;
+    const t = window.setTimeout(() => setLaunching(false), running ? 600 : 6000);
+    return () => window.clearTimeout(t);
+  }, [launching, running]);
 
   const onClick = () => {
     window.clearTimeout(hoverTimer.current);
@@ -587,12 +594,11 @@ function DockItem({
       whileTap={{ scale: 0.88 }}
       transition={spring}
     >
-      {active && <motion.span layoutId={`active-glow-${DOCK_LABEL}`} className="active-glow" transition={spring} />}
       <motion.span
         key={bounce}
         className="item-icon"
-        animate={bounce ? { y: [0, -14, 0, -6, 0] } : undefined}
-        transition={{ duration: 0.7, ease: "easeOut" }}
+        animate={bounce ? { scale: [1, 0.86, 1.04, 1] } : undefined}
+        transition={{ duration: 0.45, ease: "easeOut" }}
       >
         {item.icon ? (
           <img src={item.icon} alt="" draggable={false} />
@@ -600,16 +606,25 @@ function DockItem({
           <span className="fallback">{item.name.charAt(0).toUpperCase()}</span>
         )}
       </motion.span>
-      <span className="dots">
-        {item.windows.slice(0, 3).map((w) => (
-          <motion.span
-            key={w.hwnd}
-            className={`dot ${w.active ? "on" : ""}`}
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: w.active ? 14 : 4, opacity: w.minimized ? 0.35 : 1 }}
-            transition={spring}
-          />
-        ))}
+      {/* Indicador: una línea de acento bajo la app activa (se desliza de una a
+          otra) y un punto por ventana abierta en las demás. */}
+      <span className="ind">
+        {active ? (
+          <motion.span layoutId={`active-line-${DOCK_LABEL}`} className="ind-line" transition={spring} />
+        ) : (
+          item.windows
+            .slice(0, 3)
+            .map((w) => (
+              <motion.span
+                key={w.hwnd}
+                className="ind-dot"
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: w.minimized ? 0.4 : 0.85 }}
+                transition={spring}
+              />
+            ))
+        )}
+        {launching && !running && <span className="ind-dot launching" />}
       </span>
     </motion.button>
   );

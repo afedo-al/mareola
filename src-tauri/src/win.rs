@@ -453,6 +453,39 @@ pub fn is_start_menu(h: HWND) -> bool {
 }
 
 /// Lo llama el vigilante de ventanas cada vez que cambia la ventana activa.
+/// Apps que dibujan contenido en la franja de arriba (pestañas, barra de
+/// direcciones, menús): con estas el Island se aparta al llegar arriba. Con una
+/// barra de título normal no estorba, así que se queda.
+const TOP_BAR_APPS: &[&str] = &[
+    "chrome.exe",
+    "msedge.exe",
+    "brave.exe",
+    "firefox.exe",
+    "opera.exe",
+    "vivaldi.exe",
+    "arc.exe",
+    "zen.exe",
+    "windowsterminal.exe",
+    "code.exe",
+    "cursor.exe",
+    "notion.exe",
+    "obsidian.exe",
+    "figma.exe",
+    "spotify.exe",
+    "discord.exe",
+    "slack.exe",
+];
+
+pub fn uses_top_bar(h: HWND) -> bool {
+    unsafe {
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(h, Some(&mut pid));
+        let exe = exe_path(pid).to_lowercase();
+        let name = exe.rsplit('\\').next().unwrap_or_default();
+        TOP_BAR_APPS.contains(&name)
+    }
+}
+
 pub fn note_foreground(h: HWND) {
     if is_start_menu(h) {
         START_OPEN.store(true, Ordering::SeqCst);

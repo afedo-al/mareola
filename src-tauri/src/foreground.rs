@@ -3,6 +3,9 @@
 //!   docks fijos de ese monitor se apartan (evento `fullscreen`).
 //! - Rectángulo de la ventana activa, para el dock "inteligente", que se
 //!   esconde solo cuando una ventana lo tapa.
+//! - Ventana que llega al borde de arriba justo donde está el Island (p. ej.
+//!   Chrome maximizado, con sus pestañas): el Island se recoge (evento
+//!   `island-tuck`) para no tapar nada.
 
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -11,9 +14,13 @@ use std::thread;
 use std::time::Duration;
 
 use tauri::{AppHandle, Emitter, Manager};
+use windows::Win32::Foundation::POINT;
 use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
-use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST};
+use windows::Win32::Graphics::Gdi::{
+    GetMonitorInfoW, MonitorFromPoint, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST,
+    MONITOR_DEFAULTTOPRIMARY,
+};
 use windows::Win32::UI::WindowsAndMessaging::{
     GetClassNameW, GetForegroundWindow, GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId, IsIconic,
     GWL_STYLE, WS_CAPTION,
@@ -63,6 +70,9 @@ pub fn start(app: AppHandle) {
     thread::spawn(move || {
         let own_pid = std::process::id();
         let mut last_fullscreen = false;
+        let mut last_tuck = false;
+        let mut tuck_fg: isize = 0;
+        let mut tuck_app = false;
         loop {
             thread::sleep(Duration::from_millis(300));
             let fg = unsafe { GetForegroundWindow() };
@@ -103,6 +113,18 @@ pub fn start(app: AppHandle) {
                 })
                 && settings::get().hide_in_fullscreen;
 
+            let s = settings::get();
+            // Mirar el ejecutable solo cuando cambia la ventana activa.
+            if fg.0 as isize != tuck_fg {
+                tuck_fg = fg.0 as isize;
+                tuck_app = crate::win::uses_top_bar(fg);
+            }
+            let tuck = s.island_make_way && s.island_on() && tuck_app && rect.is_some_and(|r| reaches_island(fg, &r));
+            if tuck != last_tuck {
+                last_tuck = tuck;
+                let _ = app.emit_to("island", "island-tuck", tuck);
+            }
+
             FULLSCREEN.store(fullscreen, Ordering::SeqCst);
             if fullscreen != last_fullscreen {
                 last_fullscreen = fullscreen;
@@ -122,4 +144,24 @@ pub fn start(app: AppHandle) {
             }
         }
     });
+}
+
+/// ¿La ventana llega al borde de arriba del monitor principal justo donde está
+/// el Island (arriba al centro)? Así pasa con una ventana maximizada o pegada
+/// arriba: sus pestañas o su barra de título quedarían debajo del Island.
+fn reaches_island(fg: HWND, r: &RECT) -> bool {
+    unsafe {
+        let primary = MonitorFromPoint(POINT { x: 0, y: 0 }, MONITOR_DEFAULTTOPRIMARY);
+        if MonitorFromWindow(fg, MONITOR_DEFAULTTONEAREST) != primary {
+            return false;
+        }
+        let mut info = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+        if !GetMonitorInfoW(primary, &mut info).as_bool() {
+            return false;
+        }
+        let m = info.rcMonitor;
+        let center = (m.left + m.right) / 2;
+        // Unos píxeles de margen: las ventanas maximizadas a veces asoman un poco.
+        r.top <= m.top + 8 && r.left < center && r.right > center && r.bottom > m.top + 40
+    }
 }

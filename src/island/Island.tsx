@@ -17,7 +17,7 @@ import { ControlPanel } from "./panels/ControlPanel";
 import { FilesPanel } from "./panels/FilesPanel";
 import { TodayPanel, todayHeight } from "./panels/TodayPanel";
 import { useTasks } from "./useTasks";
-import { useDeviceAlerts, useFullscreen, useLowBattery } from "./useAlerts";
+import { useDeviceAlerts, useFullscreen, useTuck, useLowBattery } from "./useAlerts";
 import { SkyScene } from "./SkyScene";
 import { TabScene } from "./TabScene";
 
@@ -40,6 +40,9 @@ const PILLS: Record<Exclude<Mode, "expanded">, { w: number; h: number }> = {
 
 /** Píldora de música con hora y batería (estilo «Live Activity», dos líneas). */
 const LIVE_PILL = { w: 340, h: 52 };
+/** Rayita del Island recogido y su zona sensible (px lógicos). */
+const HANDLE_HIT_W = 120;
+const HANDLE_HIT_H = 10;
 const PLAYER_PILL = { w: 340, h: 54 };
 /** Ancho de cada oreja cóncava de la forma «muesca». */
 const EAR = 12;
@@ -140,6 +143,7 @@ export function Island() {
   const pomodoro = usePomodoro();
   const tasks = useTasks();
   const fullscreen = useFullscreen();
+  const tucked = useTuck();
   const deviceAlerts = useDeviceAlerts();
   const lowBattery = useLowBattery(system, settings.lowBattery);
   const [addingTask, setAddingTask] = useState(false);
@@ -264,23 +268,30 @@ export function Island() {
   const notched = shape === "notch";
   const pillW = size.w + (notched ? EAR * 2 : 0);
 
-  // En pantalla completa el Island se aparta hacia arriba. Sigue apareciendo el
-  // indicador de volumen/brillo, y al llevar el cursor al borde de arriba se abre.
-  const hidden = fullscreen && mode !== "expanded" && mode !== "hud";
+  // En pantalla completa, o si una ventana llega arriba (pestañas de Chrome…),
+  // el Island se aparta hacia arriba. Sigue apareciendo el indicador de
+  // volumen/brillo, y al llevar el cursor al borde de arriba se abre. Si solo se
+  // apartó por una ventana, deja una rayita para encontrarlo.
+  const hidden = (fullscreen || tucked) && mode !== "expanded" && mode !== "hud";
+  const handle = hidden && !fullscreen;
 
   // Le dice al backend qué zona de la ventana debe capturar el mouse
   // (la píldora y, si está, el satélite a su derecha). Oculto, solo una franja
-  // de 3 px en el borde superior para poder asomarlo.
+  // de 3 px en el borde superior para poder asomarlo; con la rayita, solo la
+  // rayita, para no estorbar a las pestañas de al lado.
   const satExtra = satellite && !hidden ? SAT_GAP + size.h : 0;
   useEffect(() => {
     const margin = 8;
-    invoke("set_island_hit_rect", {
-      x: (window.innerWidth - pillW) / 2 - margin,
-      y: 0,
-      width: pillW + satExtra + margin * 2,
-      height: hidden ? 3 : pillTop + size.h + margin,
-    }).catch(() => {});
-  }, [pillW, size.h, satExtra, pillTop, hidden]);
+    const hit = handle
+      ? { x: (window.innerWidth - HANDLE_HIT_W) / 2, y: 0, width: HANDLE_HIT_W, height: HANDLE_HIT_H }
+      : {
+          x: (window.innerWidth - pillW) / 2 - margin,
+          y: 0,
+          width: pillW + satExtra + margin * 2,
+          height: hidden ? 3 : pillTop + size.h + margin,
+        };
+    invoke("set_island_hit_rect", hit).catch(() => {});
+  }, [pillW, size.h, satExtra, pillTop, hidden, handle]);
 
   const time = now.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", hour12: !settings.clock24 });
   const glowing = settings.ambient && (mode === "music" || (mode === "expanded" && tab === "now" && !!media));
@@ -291,6 +302,13 @@ export function Island() {
   return (
     <MotionConfig reducedMotion={settings.motion === "reduced" ? "always" : "user"}>
       <div className="stage" data-style={style} data-shape={shape} style={{ "--ambient": ambient } as CSSProperties}>
+        <motion.div
+          className="tuck-handle"
+          aria-hidden="true"
+          initial={false}
+          animate={{ opacity: handle ? 1 : 0, y: handle ? 0 : -8 }}
+          transition={{ duration: 0.25 }}
+        />
         <motion.div
           ref={pillRef}
           className={[

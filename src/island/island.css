@@ -4,6 +4,23 @@
   height: 100%;
 }
 
+/* Island recogido porque una ventana llega arriba: una rayita para encontrarlo. */
+.tuck-handle {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 64px;
+  height: 5px;
+  margin-left: -32px;
+  border-radius: 3px;
+  /* Clara con borde oscuro: se distingue sobre fondos claros y oscuros. */
+  background: rgb(240 240 245 / 0.78);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    0 1px 4px rgb(0 0 0 / 0.3);
+  pointer-events: none;
+}
+
 /* ---------- Píldora ---------- */
 
 .pill {

@@ -9,6 +9,13 @@ export function useFullscreen(): boolean {
   return fullscreen;
 }
 
+/** Una ventana llega al borde de arriba donde está el Island (p. ej. pestañas de Chrome). */
+export function useTuck(): boolean {
+  const [tucked, setTucked] = useState(false);
+  useTauriEvent<boolean>("island-tuck", setTucked);
+  return tucked;
+}
+
 interface DeviceAlert {
   kind: "usb" | "audio";
   name: string;

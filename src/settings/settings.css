@@ -7,47 +7,77 @@ body,
 }
 
 :root[data-theme="dark"] body {
-  background: #0d0d10;
+  background: #0c0c0f;
 }
 
 .settings {
   display: grid;
-  grid-template-columns: 210px 1fr;
+  grid-template-columns: 216px 1fr;
   min-height: 100vh;
 }
 
+/* ---------- Barra lateral ---------- */
+
 aside {
+  position: sticky;
+  top: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 22px 14px;
+  gap: 20px;
+  height: 100vh;
+  padding: 20px 12px 16px;
   border-right: 1px solid var(--hairline);
-  background: var(--surface-raised);
+  background: color-mix(in srgb, var(--surface-raised) 70%, transparent);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 8px;
-  font-weight: 700;
-  font-size: 14px;
+  padding: 0 10px;
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
-.brand-pill {
-  width: 30px;
-  height: 12px;
+/* Logotipo: una píldora sobria con el acento como único detalle. */
+.logo-mark {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 11px;
   border-radius: 6px;
-  background: #000;
-  box-shadow:
-    0 0 0 2px var(--accent),
-    0 0 14px -2px var(--accent);
+  background: var(--text);
+}
+
+.logo-mark::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.logo-mark.large {
+  width: 44px;
+  height: 18px;
+  border-radius: 9px;
+}
+
+.logo-mark.large::after {
+  top: 5px;
+  left: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 aside nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 aside nav button {
@@ -55,39 +85,41 @@ aside nav button {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 36px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 10px;
   border: none;
-  border-radius: 10px;
+  border-radius: 8px;
   background: transparent;
   color: var(--text-dim);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   text-align: left;
   cursor: default;
+  transition: color 0.15s;
+}
+
+aside nav button:hover,
+aside nav button.active {
+  color: var(--text);
 }
 
 aside nav button > *:not(.nav-highlight) {
   position: relative;
 }
 
-aside nav button.active {
-  color: var(--text);
-}
-
 .nav-highlight {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
 }
 
 aside nav svg {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -97,52 +129,73 @@ aside nav button.active svg {
 }
 
 .footnote {
-  margin: auto 8px 0;
+  margin: auto 10px 0;
   font-size: 11px;
+  line-height: 1.4;
   color: var(--text-faint);
 }
 
+/* ---------- Contenido ---------- */
+
 main {
-  padding: 26px 34px 40px;
-  max-width: 720px;
+  width: 100%;
+  max-width: 760px;
+  padding: 28px 40px 48px;
+}
+
+.page-header {
+  margin-bottom: 24px;
 }
 
 h1 {
-  margin: 0 0 18px;
-  font-size: 24px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
   letter-spacing: -0.02em;
 }
 
+.page-header p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
 .group {
-  margin-bottom: 22px;
+  margin-bottom: 26px;
 }
 
 h2 {
-  margin: 0 0 8px 4px;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-faint);
+  margin: 0 0 8px 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-dim);
 }
 
 .card {
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--surface-raised);
   box-shadow: inset 0 0 0 1px var(--hairline);
 }
 
 .row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  min-height: 58px;
+  gap: 24px;
+  min-height: 52px;
   padding: 10px 16px;
 }
 
-.row + .row {
-  border-top: 1px solid var(--hairline);
+/* Separadores con sangría, como en las preferencias del sistema. */
+.row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 1px;
+  background: var(--hairline);
 }
 
 .row.column {
@@ -160,25 +213,27 @@ h2 {
 
 .row-label {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .row-hint {
-  font-size: 11.5px;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--text-dim);
 }
 
-/* Interruptor */
+/* ---------- Controles ---------- */
+
 .toggle {
   flex: none;
   display: flex;
   align-items: center;
-  width: 42px;
-  height: 24px;
+  width: 36px;
+  height: 20px;
   padding: 2px;
   border: none;
-  border-radius: 12px;
-  background: var(--surface-3);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 16%, transparent);
   cursor: default;
   transition: background 0.2s;
 }
@@ -189,35 +244,47 @@ h2 {
 }
 
 .knob {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
 }
 
-/* Control segmentado */
+.toggle:focus-visible,
+.segmented button:focus-visible,
+.style-card:focus-visible,
+.swatch:focus-visible,
+.plain-button:focus-visible,
+aside nav button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .segmented {
   flex: none;
   display: flex;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--surface-2);
+  padding: 2px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  box-shadow: inset 0 0 0 1px var(--hairline);
 }
 
 .segmented button {
   position: relative;
-  height: 28px;
+  height: 26px;
   padding: 0 12px;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-dim);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: default;
+  transition: color 0.15s;
 }
 
+.segmented button:hover,
 .segmented button.on {
   color: var(--text);
 }
@@ -230,36 +297,36 @@ h2 {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--surface);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  background: var(--surface-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--hairline),
+    0 1px 2px rgb(0 0 0 / 0.2);
 }
 
-/* Colores de acento */
+:root[data-theme="dark"] .seg-highlight {
+  background: color-mix(in srgb, var(--text) 12%, var(--surface-raised));
+}
+
 .swatches {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .swatch {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   padding: 0;
   border: none;
   border-radius: 50%;
   cursor: default;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
-  transition: transform 0.15s;
-}
-
-.swatch:hover {
-  transform: scale(1.12);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2);
+  transition: box-shadow 0.15s;
 }
 
 .swatch.on {
   box-shadow:
     0 0 0 2px var(--surface-raised),
-    0 0 0 4px currentColor;
-  color: var(--text);
+    0 0 0 3.5px var(--text);
 }
 
 .swatch.custom {
@@ -274,7 +341,6 @@ h2 {
   opacity: 0;
 }
 
-/* Buscador de ciudad */
 .search {
   display: flex;
   gap: 8px;
@@ -282,27 +348,28 @@ h2 {
 
 .search input {
   flex: 1;
-  height: 34px;
+  height: 32px;
   padding: 0 12px;
   border: none;
-  border-radius: 9px;
-  background: var(--surface-2);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text);
   font: inherit;
   font-size: 13px;
   outline: none;
   box-shadow: inset 0 0 0 1px var(--hairline);
+  transition: box-shadow 0.15s;
 }
 
 .search input:focus {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
 .search button {
-  height: 34px;
+  height: 32px;
   padding: 0 14px;
   border: none;
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--accent);
   color: #fff;
   font-weight: 600;
@@ -311,7 +378,7 @@ h2 {
 }
 
 .search button.ghost {
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
   color: var(--text);
 }
 
@@ -319,7 +386,7 @@ h2 {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
   box-shadow: inset 0 0 0 1px var(--hairline);
 }
@@ -338,11 +405,11 @@ h2 {
 }
 
 .results button:hover {
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
 }
 
 .results span {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-dim);
 }
 
@@ -356,6 +423,36 @@ h2 {
   margin: 0;
   font-size: 12px;
   color: var(--danger);
+}
+
+/* ---------- Acerca de ---------- */
+
+.about-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 26px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.about-hero div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.about-hero strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.about-hero span {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Selector de estilos ---------- */
@@ -373,36 +470,36 @@ h2 {
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  padding: 8px 8px 10px;
+  padding: 6px 6px 10px;
   border: none;
-  border-radius: 12px;
-  background: var(--surface-2);
+  border-radius: 10px;
+  background: transparent;
   text-align: left;
   cursor: default;
   box-shadow: inset 0 0 0 1px var(--hairline);
   transition:
-    transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1),
-    box-shadow 0.2s;
+    box-shadow 0.15s,
+    background 0.15s;
 }
 
 .style-card:hover {
-  transform: translateY(-2px);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
 }
 
 .style-card.on {
-  box-shadow:
-    inset 0 0 0 2px var(--accent),
-    0 6px 18px -8px var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
 .style-label {
-  margin-top: 6px;
+  margin: 8px 4px 0;
   font-size: 12.5px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .style-hint {
-  font-size: 10.5px;
+  margin: 0 4px;
+  font-size: 11px;
+  line-height: 1.35;
   color: var(--text-dim);
 }
 
@@ -412,12 +509,12 @@ h2 {
   right: 6px;
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: var(--accent);
   color: #fff;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -427,12 +524,13 @@ h2 {
   display: grid;
   place-items: center;
   width: 100%;
-  height: 62px;
-  border-radius: 8px;
+  height: 64px;
+  border-radius: 6px;
   overflow: hidden;
+  /* Escritorio neutro: el estilo se lee sin colores que compitan. */
   background:
-    radial-gradient(120% 90% at 20% 0%, #3b82f6 0%, transparent 60%),
-    radial-gradient(90% 80% at 100% 100%, #8b5cf6 0%, transparent 60%), #1e293b;
+    radial-gradient(120% 90% at 15% 0%, rgb(99 102 241 / 0.35) 0%, transparent 60%),
+    linear-gradient(180deg, #1f2430, #151820);
 }
 
 .mini.island {
@@ -748,20 +846,21 @@ h2 {
 
 /* Botón sencillo dentro de una fila */
 .plain-button {
-  height: 30px;
-  padding: 0 14px;
+  height: 28px;
+  padding: 0 12px;
   border: none;
-  border-radius: 9px;
-  background: var(--surface-2);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
   color: var(--text);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: default;
   box-shadow: inset 0 0 0 1px var(--hairline);
+  transition: background 0.15s;
 }
 
 .plain-button:hover {
-  background: var(--surface-3);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
 }
 
 .credit-links {
