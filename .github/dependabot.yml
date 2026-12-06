@@ -16,6 +16,13 @@ updates:
     groups:
       cargo:
         update-types: [minor, patch]
+    # `windows` va al ritmo de Tauri: si Mareola usa otra versión, se compilan
+    # dos copias. Subir este límite cuando Tauri se actualice (cargo tree -i windows).
+    ignore:
+      - dependency-name: windows
+        versions: [">= 0.63"]
+      - dependency-name: windows-core
+        versions: [">= 0.63"]
 
   - package-ecosystem: github-actions
     directory: /
