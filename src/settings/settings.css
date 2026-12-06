@@ -456,66 +456,66 @@ aside nav button:focus-visible {
 }
 
 /* ---------- Selector de estilos ---------- */
+/* Como un selector de fondos de pantalla: miniatura, anillo al elegir y el nombre debajo. */
 
 .style-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  padding: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 16px 12px;
 }
 
 .style-card {
-  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 6px 6px 10px;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
   border: none;
-  border-radius: 10px;
   background: transparent;
   text-align: left;
   cursor: default;
-  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.style-card .mini {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   transition:
-    box-shadow 0.15s,
-    background 0.15s;
+    outline-color 0.15s,
+    filter 0.15s;
 }
 
-.style-card:hover {
-  background: color-mix(in srgb, var(--text) 4%, transparent);
+.style-card:hover .mini {
+  filter: brightness(1.12);
+  outline-color: color-mix(in srgb, var(--text) 18%, transparent);
 }
 
-.style-card.on {
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+.style-card.on .mini {
+  outline-color: var(--accent);
+}
+
+.style-card:focus-visible {
+  outline: none;
+}
+
+.style-card:focus-visible .mini {
+  outline-color: var(--accent);
 }
 
 .style-label {
-  margin: 8px 4px 0;
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.style-hint {
-  margin: 0 4px;
-  font-size: 11px;
-  line-height: 1.35;
+  padding: 0 2px;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.15s;
 }
 
-.style-check {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
+.style-card:hover .style-label,
+.style-card.on .style-label {
+  color: var(--text);
 }
 
 /* Miniatura: un trozo de "escritorio" con el Island o el Dock. */
@@ -524,13 +524,13 @@ aside nav button:focus-visible {
   display: grid;
   place-items: center;
   width: 100%;
-  height: 64px;
-  border-radius: 6px;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
   overflow: hidden;
   /* Escritorio neutro: el estilo se lee sin colores que compitan. */
   background:
-    radial-gradient(120% 90% at 15% 0%, rgb(99 102 241 / 0.35) 0%, transparent 60%),
-    linear-gradient(180deg, #1f2430, #151820);
+    radial-gradient(90% 70% at 85% 110%, rgb(120 120 140 / 0.18), transparent 70%),
+    linear-gradient(160deg, #2a2b31, #17181c);
 }
 
 .mini.island {
@@ -540,7 +540,7 @@ aside nav button:focus-visible {
 
 .mini.dock {
   place-items: end center;
-  padding-bottom: 7px;
+  padding-bottom: 8px;
 }
 
 .mini-pill {
@@ -548,31 +548,37 @@ aside nav button:focus-visible {
   display: flex;
   align-items: center;
   gap: 5px;
-  width: 70px;
-  height: 18px;
-  padding: 0 7px;
-  border-radius: 9px;
+  width: 64px;
+  height: 16px;
+  padding: 0 6px;
+  border-radius: 8px;
   background: #000;
   overflow: hidden;
   box-shadow: 0 4px 10px rgb(0 0 0 / 0.4);
-  animation: mini-morph 3.2s ease-in-out infinite;
+  animation: mini-morph 3.2s ease-in-out infinite paused;
+}
+
+/* Las miniaturas se mueven solo al pasar el cursor: en reposo, todo quieto. */
+.style-card:hover .mini *,
+.style-card:hover .mini *::after {
+  animation-play-state: running !important;
 }
 
 @keyframes mini-morph {
   0%,
   100% {
-    width: 56px;
+    width: 68px;
   }
   50% {
-    width: 82px;
+    width: 90px;
   }
 }
 
 .mini-dot {
   position: relative;
   z-index: 1;
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--accent);
 }
@@ -581,9 +587,9 @@ aside nav button:focus-visible {
   position: relative;
   z-index: 1;
   flex: 1;
-  height: 3px;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 0.5);
+  height: 2px;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 0.45);
 }
 
 .mini[data-style="glass"] .mini-pill {
@@ -616,13 +622,13 @@ aside nav button:focus-visible {
 .mini-aurora span:first-child {
   left: -10%;
   background: var(--accent);
-  animation: drift-mini 3s ease-in-out infinite alternate;
+  animation: drift-mini 3s ease-in-out infinite alternate paused;
 }
 
 .mini-aurora span:last-child {
   right: -10%;
   background: #f472b6;
-  animation: drift-mini 4s ease-in-out infinite alternate-reverse;
+  animation: drift-mini 4s ease-in-out infinite alternate-reverse paused;
 }
 
 @keyframes drift-mini {
@@ -655,25 +661,25 @@ aside nav button:focus-visible {
   box-shadow: 0 0 12px -3px var(--accent);
 }
 
+/* Iconos neutros: lo que se compara es el dock, no los colores de las apps. */
 .mini-icon {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 3px;
-  background: linear-gradient(135deg, #fbbf24, #f472b6);
-  animation: mini-hop 2.4s ease-in-out infinite;
+  background: rgb(255 255 255 / 0.55);
+  animation: mini-hop 2.4s ease-in-out infinite paused;
 }
 
 .mini-icon:nth-child(2) {
-  background: linear-gradient(135deg, #34d399, #22d3ee);
+  background: var(--accent);
 }
-.mini-icon:nth-child(3) {
-  background: linear-gradient(135deg, #60a5fa, #a78bfa);
+
+.mini[data-style="frost"] .mini-icon {
+  background: rgb(0 0 0 / 0.35);
 }
-.mini-icon:nth-child(4) {
-  background: linear-gradient(135deg, #f87171, #fb923c);
-}
-.mini-icon:nth-child(5) {
-  background: linear-gradient(135deg, #e5e7eb, #9ca3af);
+
+.mini[data-style="frost"] .mini-icon:nth-child(2) {
+  background: var(--accent);
 }
 
 @keyframes mini-hop {
@@ -683,13 +689,8 @@ aside nav button:focus-visible {
     transform: translateY(0) scale(1);
   }
   80% {
-    transform: translateY(-4px) scale(1.25);
+    transform: translateY(-3px) scale(1.15);
   }
-}
-
-/* Cinco estilos por fila caben mejor en una rejilla flexible. */
-.style-grid {
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
 }
 
 /* Holo en las miniaturas */
@@ -705,7 +706,7 @@ aside nav button:focus-visible {
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: spin-angle 6s steps(120) infinite; /* por pasos: repinta ~20 veces/s, no 60 */
+  animation: spin-angle 6s steps(120) infinite paused; /* por pasos: repinta ~20 veces/s, no 60 */
   pointer-events: none;
 }
 
@@ -725,8 +726,8 @@ aside nav button:focus-visible {
   background: linear-gradient(120deg, var(--accent), #a78bfa, #f472b6, var(--accent));
   background-size: 300% 300%;
   animation:
-    mini-morph 3.2s ease-in-out infinite,
-    mini-flow 6s ease-in-out infinite;
+    mini-morph 3.2s ease-in-out infinite paused,
+    mini-flow 6s ease-in-out infinite paused;
 }
 
 @keyframes mini-flow {
@@ -792,12 +793,12 @@ aside nav button:focus-visible {
 
 /* Desplegables */
 .select {
-  height: 32px;
+  height: 30px;
   min-width: 190px;
   padding: 0 10px;
   border: none;
-  border-radius: 9px;
-  background: var(--surface-2);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--text);
   font: inherit;
   font-size: 12.5px;
@@ -811,7 +812,7 @@ aside nav button:focus-visible {
 }
 
 .select:focus {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
 /* Miniaturas de los estilos de dock nuevos */

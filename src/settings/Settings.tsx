@@ -221,6 +221,7 @@ function StylePicker<T extends string>({
           aria-checked={value === id}
           className={`style-card ${value === id ? "on" : ""}`}
           onClick={() => onChange(id)}
+          title={hint}
         >
           <span
             className={`mini ${kind === "shape" ? "island shape" : kind === "docklayout" ? "dock layout" : kind}`}
@@ -278,12 +279,6 @@ function StylePicker<T extends string>({
             )}
           </span>
           <span className="style-label">{label}</span>
-          <span className="style-hint">{hint}</span>
-          {value === id && (
-            <motion.span layoutId={`style-check-${kind}`} className="style-check">
-              ✓
-            </motion.span>
-          )}
         </button>
       ))}
     </div>
@@ -294,7 +289,7 @@ function IslandSection({ s, update }: Props) {
   return (
     <>
       <PageHeader title="Island" subtitle="Estilo, música, widgets y avisos." />
-      <Group title="Estilo">
+      <Group title="Estilo" bare>
         <StylePicker
           value={s.islandStyle}
           onChange={(islandStyle) => update({ islandStyle })}
@@ -313,7 +308,7 @@ function IslandSection({ s, update }: Props) {
           kind="island"
         />
       </Group>
-      <Group title="Forma">
+      <Group title="Forma" bare>
         <StylePicker
           value={s.islandShape}
           onChange={(islandShape) => update({ islandShape })}
@@ -442,7 +437,7 @@ function DockSection({ s, update }: Props) {
   return (
     <>
       <PageHeader title="Dock" subtitle="Estilo, comportamiento y contenido." />
-      <Group title="Estilo">
+      <Group title="Estilo" bare>
         <StylePicker
           value={s.dockStyle}
           onChange={(dockStyle) => update({ dockStyle })}
@@ -459,7 +454,7 @@ function DockSection({ s, update }: Props) {
           kind="dock"
         />
       </Group>
-      <Group title="Forma">
+      <Group title="Forma" bare>
         <StylePicker
           value={s.dockLayout}
           onChange={(dockLayout) => update({ dockLayout })}
@@ -721,11 +716,11 @@ function UpdateRow() {
 
 const openCredit = (id: "open-meteo" | "cc-by") => invoke("open_credit", { id }).catch(() => {});
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+function Group({ title, children, bare }: { title: string; children: ReactNode; bare?: boolean }) {
   return (
     <section className="group">
       <h2>{title}</h2>
-      <div className="card">{children}</div>
+      <div className={bare ? undefined : "card"}>{children}</div>
     </section>
   );
 }
