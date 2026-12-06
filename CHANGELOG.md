@@ -4,6 +4,8 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 
 ## [Sin publicar]
 
+## [1.0.8] - 2026-12-06
+
 ### Novedades
 - El Island se aparta en navegadores y apps con pestañas arriba (Chrome, Edge, Firefox, Terminal, VS Code…) cuando su ventana llega al borde superior: queda una rayita que lo abre al pasar el cursor. Se activa en Ajustes → Island → «Apartarse de las ventanas».
 - Nueva sección «Acerca de» en Ajustes, con la versión, las actualizaciones y los créditos.
@@ -11,7 +13,7 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 ### Cambios
 - Dock rediseñado, más sobrio: superficie con borde fino, indicadores de ventanas discretos (una línea bajo la app activa, puntos para las demás), animación de apertura suave y botón de Windows monocromo.
 - Vistas previas de ventanas más limpias: borde de acento al pasar el cursor y botón de cerrar que solo aparece al pasar por encima.
-- Ajustes rediseñados: encabezado por sección, opciones agrupadas por tema, controles más finos y textos más cortos.
+- Ajustes rediseñados: encabezado por sección, opciones agrupadas por tema, controles más finos y textos más cortos. Los selectores de estilo muestran miniaturas sobrias con un anillo de acento en la opción elegida.
 
 ## [1.0.7] - 2026-12-05
 
@@ -107,7 +109,8 @@ Primera versión pública.
 - **Actualizaciones automáticas** desde GitHub Releases, firmadas: el Island avisa cuando hay una versión nueva.
 - **API local** (`127.0.0.1:47800`) para que cualquier app o script muestre actividades con progreso y botones en el Island.
 
-[Sin publicar]: https://github.com/afedo-al/mareola/compare/v1.0.7...HEAD
+[Sin publicar]: https://github.com/afedo-al/mareola/compare/v1.0.8...HEAD
+[1.0.8]: https://github.com/afedo-al/mareola/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/afedo-al/mareola/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/afedo-al/mareola/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/afedo-al/mareola/compare/v1.0.4...v1.0.5
