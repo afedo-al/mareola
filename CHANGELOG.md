@@ -4,6 +4,8 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 
 ## [Sin publicar]
 
+## [1.0.11] - 2026-12-06
+
 ### Arreglos
 - El fondo de la pestaña Música ya no gira: al girar asomaban las esquinas de la carátula (una franja diagonal) y obligaba a repintar el Island abierto en cada fotograma.
 
@@ -123,7 +125,8 @@ Primera versión pública.
 - **Actualizaciones automáticas** desde GitHub Releases, firmadas: el Island avisa cuando hay una versión nueva.
 - **API local** (`127.0.0.1:47800`) para que cualquier app o script muestre actividades con progreso y botones en el Island.
 
-[Sin publicar]: https://github.com/afedo-al/mareola/compare/v1.0.10...HEAD
+[Sin publicar]: https://github.com/afedo-al/mareola/compare/v1.0.11...HEAD
+[1.0.11]: https://github.com/afedo-al/mareola/compare/v1.0.10...v1.0.11
 [1.0.10]: https://github.com/afedo-al/mareola/compare/v1.0.9...v1.0.10
 [1.0.9]: https://github.com/afedo-al/mareola/compare/v1.0.8...v1.0.9
 [1.0.8]: https://github.com/afedo-al/mareola/compare/v1.0.7...v1.0.8
