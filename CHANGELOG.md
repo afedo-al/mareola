@@ -4,6 +4,8 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 
 ## [Sin publicar]
 
+## [1.0.12] - 2026-12-06
+
 ### Cambios
 - Al abrir el Island con una actualización pendiente aparece arriba el botón «Mareola X disponible · Actualizar»: con un clic empieza a actualizarse y el Island muestra una pantalla de carga con el porcentaje de descarga y luego «Instalando…». Si algo falla, se ve el motivo con «Reintentar».
 - La actualización se instala en silencio: ya no se abre la ventana del instalador; el progreso se ve solo en el Island y Mareola se vuelve a abrir sola.
@@ -130,7 +132,8 @@ Primera versión pública.
 - **Actualizaciones automáticas** desde GitHub Releases, firmadas: el Island avisa cuando hay una versión nueva.
 - **API local** (`127.0.0.1:47800`) para que cualquier app o script muestre actividades con progreso y botones en el Island.
 
-[Sin publicar]: https://github.com/afedo-al/mareola/compare/v1.0.11...HEAD
+[Sin publicar]: https://github.com/afedo-al/mareola/compare/v1.0.12...HEAD
+[1.0.12]: https://github.com/afedo-al/mareola/compare/v1.0.11...v1.0.12
 [1.0.11]: https://github.com/afedo-al/mareola/compare/v1.0.10...v1.0.11
 [1.0.10]: https://github.com/afedo-al/mareola/compare/v1.0.9...v1.0.10
 [1.0.9]: https://github.com/afedo-al/mareola/compare/v1.0.8...v1.0.9
