@@ -1,7 +1,7 @@
 {
   "name": "mareola",
   "private": true,
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Un Island dinámico y un dock que reemplaza la barra de tareas de Windows.",
   "license": "MIT",
   "author": "afedo-al",
