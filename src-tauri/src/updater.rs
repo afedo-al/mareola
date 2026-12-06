@@ -1,7 +1,9 @@
 //! Actualizaciones automáticas desde GitHub Releases.
 //!
-//! - Al arrancar (y cada 6 h) se busca una versión nueva. Si la hay, el Island
-//!   lo avisa con los botones "Actualizar" y "Luego".
+//! - Al arrancar (y cada 2 h) se busca una versión nueva. Si la hay, el Island
+//!   la anuncia unos segundos en primer plano y luego la deja discreta, con los
+//!   botones "Actualizar" y "Luego". Tras "Luego" no se repite esa versión
+//!   hasta el próximo arranque.
 //! - Desde Ajustes → General también se puede buscar e instalar a mano.
 //! - Las actualizaciones van firmadas: la app solo instala las que estén
 //!   firmadas con nuestra clave (la pública está en tauri.conf.json).
@@ -9,6 +11,7 @@
 //! Solo funciona en la versión instalada (en desarrollo no se busca nada).
 
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 use std::time::Duration;
 
 use serde::Serialize;
@@ -34,9 +37,12 @@ pub fn start(app: AppHandle) {
         std::thread::sleep(Duration::from_secs(30));
         loop {
             if let Ok(Some(info)) = tauri::async_runtime::block_on(check(&app)) {
-                announce(&app, &info);
+                let dismissed = DISMISSED.lock().map(|d| d.as_deref() == Some(info.version.as_str())).unwrap_or(false);
+                if !dismissed {
+                    announce(&app, &info);
+                }
             }
-            std::thread::sleep(Duration::from_secs(6 * 3600));
+            std::thread::sleep(Duration::from_secs(2 * 3600));
         }
     });
 }
@@ -46,28 +52,52 @@ async fn check(app: &AppHandle) -> Result<Option<UpdateInfo>, String> {
     Ok(update.map(|u| UpdateInfo { version: u.version.clone(), notes: u.body.clone() }))
 }
 
+/// Versión descartada con "Luego" (no se vuelve a anunciar hasta reiniciar).
+static DISMISSED: Mutex<Option<String>> = Mutex::new(None);
+static ANNOUNCED: Mutex<Option<String>> = Mutex::new(None);
+
+fn update_activity(info: &UpdateInfo, priority: u32) -> serde_json::Value {
+    serde_json::json!({
+        "id": ACTIVITY_ID,
+        "source": "Mareola",
+        "title": format!("Mareola {} disponible", info.version),
+        "subtitle": "Nueva versión lista para instalar",
+        "icon": "⬆",
+        "accent": "#34d399",
+        "priority": priority,
+        "actions": [
+            { "id": "install", "label": "Actualizar" },
+            { "id": "later", "label": "Luego" }
+        ]
+    })
+}
+
 fn announce(app: &AppHandle, info: &UpdateInfo) {
-    let _ = app.emit_to(
-        "island",
-        "activity-upsert",
-        serde_json::json!({
-            "id": ACTIVITY_ID,
-            "source": "Mareola",
-            "title": format!("Mareola {} disponible", info.version),
-            "subtitle": "Actualiza para tener lo último",
-            "icon": "⬆",
-            "priority": 1,
-            "actions": [
-                { "id": "install", "label": "Actualizar" },
-                { "id": "later", "label": "Luego" }
-            ]
-        }),
-    );
+    if let Ok(mut a) = ANNOUNCED.lock() {
+        *a = Some(info.version.clone());
+    }
+    // Primero, unos segundos en primer plano (como un aviso de USB)...
+    let _ = app.emit_to("island", "activity-upsert", update_activity(info, 35));
+    // ...y después se queda discreta, sin tapar la música ni otras actividades.
+    let app = app.clone();
+    let info = info.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(8));
+        if !INSTALLING.load(Ordering::SeqCst) && ANNOUNCED.lock().map(|a| a.is_some()).unwrap_or(false) {
+            let _ = app.emit_to("island", "activity-upsert", update_activity(&info, 1));
+        }
+    });
 }
 
 /// Se pulsó un botón de la actividad de actualización.
 pub fn on_action(app: &AppHandle, action: &str) {
     let _ = app.emit_to("island", "activity-remove", ACTIVITY_ID);
+    let announced = ANNOUNCED.lock().ok().and_then(|mut a| a.take());
+    if action == "later" {
+        if let Ok(mut d) = DISMISSED.lock() {
+            *d = announced;
+        }
+    }
     if action == "install" {
         let app = app.clone();
         tauri::async_runtime::spawn(async move {

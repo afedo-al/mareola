@@ -4,6 +4,10 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 
 ## [Sin publicar]
 
+### Cambios
+- Más fluido: la carátula del satélite gira por CSS en el compositor en lugar de con JavaScript (menos de un tercio del trabajo con música sonando).
+- El aviso de actualización aparece unos segundos en primer plano y luego se queda discreto; se busca cada 2 h y, tras «Luego», no se repite esa versión hasta reiniciar.
+
 ## [1.0.8] - 2026-12-06
 
 ### Novedades

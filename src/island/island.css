@@ -3559,3 +3559,15 @@
     transform: translateX(8%) rotate(4deg) scaleY(1.2);
   }
 }
+
+/* Carátula del satélite: gira como un disco mientras suena. Por pasos (~30 por
+   segundo) para no obligar a repintar a la frecuencia de la pantalla. */
+.sat-spin {
+  animation: sat-spin 8s steps(240) infinite;
+}
+
+@keyframes sat-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

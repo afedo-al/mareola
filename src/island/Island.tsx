@@ -638,12 +638,8 @@ function Satellite({
     >
       {satellite.kind === "media" ? (
         satellite.media.artwork ? (
-          <motion.img
-            src={satellite.media.artwork}
-            alt=""
-            animate={{ rotate: 360 }}
-            transition={{ duration: 8, ease: "linear", repeat: Infinity }}
-          />
+          // Giro por CSS (en el compositor), no con motion: así no recalcula estilos en cada fotograma.
+          <img className={satellite.media.playing ? "sat-spin" : undefined} src={satellite.media.artwork} alt="" />
         ) : (
           <span className="sat-icon">♪</span>
         )
