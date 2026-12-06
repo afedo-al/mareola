@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { MediaState } from "../shared/types";
 import { useTauriEvent } from "../shared/useTauriEvent";
 import { currentLine, LYRICS_LEAD_MS, type LyricLine, type Lyrics } from "./useLyrics";
-import { subscribeLevels, useLevelsActive } from "./audioLevels";
+import { subscribeFrame, subscribeLevels, useLevelsActive } from "./audioLevels";
 
 const spring = { type: "spring", stiffness: 420, damping: 34 } as const;
 const slide = {
@@ -51,9 +51,6 @@ export interface LineDriver {
   subscribe(fn: (progress: number) => void): () => void;
 }
 
-/** Como mucho, unas 40 actualizaciones por segundo: suficiente para verse fluido. */
-const FRAME_MS = 1000 / 40;
-
 /**
  * Sigue la letra: devuelve la línea actual (solo provoca un render al cambiar
  * de línea) y un `driver` con el avance dentro de la línea.
@@ -65,6 +62,8 @@ function useLineTracker(media: MediaState, lines: LyricLine[] | null) {
     let progress = 0;
     return {
       set(p: number) {
+        // Sin cambio visible, nada que repintar.
+        if (Math.abs(p - progress) < 0.0005) return;
         progress = p;
         for (const fn of fns) fn(p);
       },
@@ -89,11 +88,10 @@ function useLineTracker(media: MediaState, lines: LyricLine[] | null) {
       driver.set(line.progress);
     };
     tick();
-    // En pausa basta con calcularlo una vez. Sonando, a ritmo fijo y no en cada
-    // fotograma de la pantalla (en una de 144 Hz serían 144 veces por segundo).
+    // En pausa basta con calcularlo una vez. Sonando, con el reloj común (~30/s,
+    // a la par que las barras) y no en cada fotograma de la pantalla.
     if (!media.playing) return;
-    const timer = window.setInterval(tick, FRAME_MS);
-    return () => window.clearInterval(timer);
+    return subscribeFrame(tick);
   }, [media, lines, driver]);
 
   return { index, driver: driver as LineDriver };

@@ -28,7 +28,38 @@ function start() {
       for (const l of activeListeners) l(active);
     }
     for (const l of listeners) l(payload);
+    // Mismo fotograma para todo lo que se mueve: letra y barras se pintan juntas.
+    lastLevelsAt = performance.now();
+    for (const f of frameListeners) f();
   }).catch(() => {});
+}
+
+let lastLevelsAt = 0;
+const frameListeners = new Set<() => void>();
+let frameTimer: number | undefined;
+
+/**
+ * Reloj común (~30 por segundo) para lo que cambia sin parar (avance de la
+ * letra). Si llegan niveles de audio, va al ritmo de ellos: así barras y letra
+ * se actualizan en el mismo fotograma en lugar de en dos distintos. Si no hay
+ * visualizador, un temporizador hace de reloj.
+ */
+export function subscribeFrame(fn: () => void): () => void {
+  start();
+  frameListeners.add(fn);
+  if (frameTimer === undefined) {
+    frameTimer = window.setInterval(() => {
+      if (performance.now() - lastLevelsAt < 100) return;
+      for (const f of frameListeners) f();
+    }, 1000 / 30);
+  }
+  return () => {
+    frameListeners.delete(fn);
+    if (frameListeners.size === 0 && frameTimer !== undefined) {
+      window.clearInterval(frameTimer);
+      frameTimer = undefined;
+    }
+  };
 }
 
 /** Recibe cada actualización de niveles (fuera de React). */

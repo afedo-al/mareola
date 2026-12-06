@@ -4,6 +4,9 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 
 ## [Sin publicar]
 
+### Cambios
+- Más fluido con música: la letra y las barras del visualizador comparten un mismo reloj (~30 por segundo) y se pintan en el mismo fotograma; antes iban por separado. Cerca de un tercio menos de CPU con letra y visualizador a la vez.
+
 ## [1.0.9] - 2026-12-06
 
 ### Cambios
