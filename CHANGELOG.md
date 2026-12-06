@@ -4,6 +4,9 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 
 ## [Sin publicar]
 
+### Cambios
+- Las actualizaciones se buscan cada 15 minutos (antes cada 2 h): una versión nueva se anuncia sola poco después de publicarse, sin tener que buscarla a mano. Cada versión se anuncia una sola vez.
+
 ## [1.0.11] - 2026-12-06
 
 ### Arreglos

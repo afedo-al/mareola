@@ -1,6 +1,6 @@
 //! Actualizaciones automáticas desde GitHub Releases.
 //!
-//! - Al arrancar (y cada 2 h) se busca una versión nueva. Si la hay, el Island
+//! - Al arrancar (y cada 15 min) se busca una versión nueva. Si la hay, el Island
 //!   la anuncia unos segundos en primer plano y luego la deja discreta, con los
 //!   botones "Actualizar" y "Luego". Tras "Luego" no se repite esa versión
 //!   hasta el próximo arranque.
@@ -34,15 +34,20 @@ pub fn start(app: AppHandle) {
     }
     std::thread::spawn(move || {
         // Dar tiempo a que todo arranque y a que haya conexión.
-        std::thread::sleep(Duration::from_secs(30));
+        std::thread::sleep(Duration::from_secs(20));
         loop {
             if let Ok(Some(info)) = tauri::async_runtime::block_on(check(&app)) {
-                let dismissed = DISMISSED.lock().map(|d| d.as_deref() == Some(info.version.as_str())).unwrap_or(false);
-                if !dismissed {
+                let same = |m: &Mutex<Option<String>>| {
+                    m.lock().map(|v| v.as_deref() == Some(info.version.as_str())).unwrap_or(false)
+                };
+                // Cada versión se anuncia una sola vez (y nunca tras «Luego»).
+                if !same(&DISMISSED) && !same(&ANNOUNCED) {
                     announce(&app, &info);
                 }
             }
-            std::thread::sleep(Duration::from_secs(2 * 3600));
+            // Consultar latest.json es una descarga mínima: cada 15 min basta para
+            // enterarse pronto de una versión nueva con la app ya abierta.
+            std::thread::sleep(Duration::from_secs(15 * 60));
         }
     });
 }
