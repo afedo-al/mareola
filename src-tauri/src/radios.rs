@@ -14,7 +14,7 @@ pub struct Radios {
 
 fn all() -> windows::core::Result<Vec<Radio>> {
     ensure_com();
-    let list = Radio::GetRadiosAsync()?.get()?;
+    let list = Radio::GetRadiosAsync()?.join()?;
     (0..list.Size()?).map(|i| list.GetAt(i)).collect()
 }
 
@@ -36,10 +36,10 @@ pub async fn set_radio(kind: String, on: bool) -> Result<(), String> {
         _ => return Err("tipo de radio desconocido".into()),
     };
     let radios = all().map_err(|e| e.to_string())?;
-    let _ = Radio::RequestAccessAsync().and_then(|op| op.get());
+    let _ = Radio::RequestAccessAsync().and_then(|op| op.join());
     let state = if on { RadioState::On } else { RadioState::Off };
     for radio in radios.iter().filter(|r| r.Kind().ok() == Some(kind)) {
-        radio.SetStateAsync(state).and_then(|op| op.get()).map_err(|e| e.to_string())?;
+        radio.SetStateAsync(state).and_then(|op| op.join()).map_err(|e| e.to_string())?;
     }
     Ok(())
 }

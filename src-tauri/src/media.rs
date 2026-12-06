@@ -65,7 +65,7 @@ pub fn start(app: AppHandle) {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
         }
         let manager = loop {
-            match SessionManager::RequestAsync().and_then(|op| op.get()) {
+            match SessionManager::RequestAsync().and_then(|op| op.join()) {
                 Ok(m) => break m,
                 Err(e) => {
                     eprintln!("[media] SMTC no disponible: {e}");
@@ -119,7 +119,7 @@ fn run(session: &Session, cmd: Command) -> windows::core::Result<()> {
             session.TryChangePlaybackPositionAsync(start + ms.max(0) * 10_000)?
         }
     };
-    op.get()?;
+    op.join()?;
     Ok(())
 }
 
@@ -131,7 +131,7 @@ struct Artwork {
 }
 
 fn read_state(session: &Session, artwork: &mut Artwork) -> windows::core::Result<MediaState> {
-    let props = session.TryGetMediaPropertiesAsync()?.get()?;
+    let props = session.TryGetMediaPropertiesAsync()?.join()?;
     let title = props.Title()?.to_string_lossy();
     let artist = props.Artist()?.to_string_lossy();
     let album = props.AlbumTitle()?.to_string_lossy();
@@ -169,13 +169,13 @@ fn read_state(session: &Session, artwork: &mut Artwork) -> windows::core::Result
 }
 
 fn read_thumbnail(reference: &IRandomAccessStreamReference) -> Option<String> {
-    let stream = reference.OpenReadAsync().ok()?.get().ok()?;
+    let stream = reference.OpenReadAsync().ok()?.join().ok()?;
     let size = u32::try_from(stream.Size().ok()?).ok()?;
     if size == 0 || size > MAX_ARTWORK_BYTES {
         return None;
     }
     let reader = DataReader::CreateDataReader(&stream).ok()?;
-    reader.LoadAsync(size).ok()?.get().ok()?;
+    reader.LoadAsync(size).ok()?.join().ok()?;
     let mut bytes = vec![0u8; size as usize];
     reader.ReadBytes(&mut bytes).ok()?;
     let mime = stream

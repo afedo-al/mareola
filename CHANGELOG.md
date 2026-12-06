@@ -4,6 +4,9 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 
 ## [Sin publicar]
 
+### Cambios
+- Dependencias al día: `windows` y `windows-core` 0.62, `png` 0.18 y `base64` 0.23, las mismas que ya usa Tauri (antes había dos copias de cada una). Publicación con `tauri-action` v1.
+
 ## [1.0.12] - 2026-12-06
 
 ### Cambios
