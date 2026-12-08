@@ -1,6 +1,6 @@
 [package]
 name = "mareola"
-version = "1.0.13"
+version = "1.0.14"
 description = "Un Island dinámico y un dock que reemplaza la barra de tareas de Windows"
 authors = ["afedo-al"]
 license = "MIT"

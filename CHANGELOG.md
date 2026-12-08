@@ -4,6 +4,8 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 
 ## [Sin publicar]
 
+## [1.0.14] - 2026-12-07
+
 ### Cambios
 - Arranque más fiable al encender o reiniciar el equipo: Mareola se marca como habilitada en las apps de inicio de Windows (si estuviera desactivada en el Administrador de tareas, Windows no la abriría), Windows la vuelve a abrir si se cierra por un fallo o tras reiniciar por una actualización, y si el Explorador de Windows se reinicia, la barra vuelve a ocultarse y el dock recupera su espacio.
 
@@ -140,7 +142,8 @@ Primera versión pública.
 - **Actualizaciones automáticas** desde GitHub Releases, firmadas: el Island avisa cuando hay una versión nueva.
 - **API local** (`127.0.0.1:47800`) para que cualquier app o script muestre actividades con progreso y botones en el Island.
 
-[Sin publicar]: https://github.com/afedo-al/mareola/compare/v1.0.13...HEAD
+[Sin publicar]: https://github.com/afedo-al/mareola/compare/v1.0.14...HEAD
+[1.0.14]: https://github.com/afedo-al/mareola/compare/v1.0.13...v1.0.14
 [1.0.13]: https://github.com/afedo-al/mareola/compare/v1.0.12...v1.0.13
 [1.0.12]: https://github.com/afedo-al/mareola/compare/v1.0.11...v1.0.12
 [1.0.11]: https://github.com/afedo-al/mareola/compare/v1.0.10...v1.0.11
