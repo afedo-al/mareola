@@ -8,23 +8,29 @@
 //! - Instalar una versión nueva o desinstalar: el instalador busca esta
 //!   ventana por su clase y le manda WM_CLOSE para que la app se cierre
 //!   ordenadamente (devolviendo la barra) en vez de matarla a la fuerza.
+//! - Explorer se reinicia (al iniciar sesión, tras un cuelgue o a mano):
+//!   avisa con el mensaje "TaskbarCreated". La barra vuelve en su modo normal
+//!   y se pierde el espacio reservado de los docks, así que se rehace todo.
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::OnceLock;
 use std::thread;
+use std::time::Duration;
 
 use tauri::AppHandle;
 use windows::core::w;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DispatchMessageW, GetMessageW, RegisterClassW, TranslateMessage, MSG,
-    WINDOW_EX_STYLE, WINDOW_STYLE, WM_CLOSE, WM_ENDSESSION, WM_QUERYENDSESSION, WNDCLASSW,
+    CreateWindowExW, DefWindowProcW, DispatchMessageW, GetMessageW, RegisterClassW, RegisterWindowMessageW,
+    TranslateMessage, MSG, WINDOW_EX_STYLE, WINDOW_STYLE, WM_CLOSE, WM_ENDSESSION, WM_QUERYENDSESSION, WNDCLASSW,
 };
 
 static APP: OnceLock<AppHandle> = OnceLock::new();
 /// Se limpió por un aviso de fin de sesión que aún puede cancelarse.
 static ENDING: AtomicBool = AtomicBool::new(false);
+/// Id del mensaje "TaskbarCreated" (lo asigna Windows al registrarlo).
+static TASKBAR_CREATED: AtomicU32 = AtomicU32::new(0);
 
 pub fn start(app: AppHandle) {
     let _ = APP.set(app);
@@ -39,6 +45,7 @@ pub fn start(app: AppHandle) {
             ..Default::default()
         };
         RegisterClassW(&wc);
+        TASKBAR_CREATED.store(RegisterWindowMessageW(w!("TaskbarCreated")), Ordering::Relaxed);
         // Ventana de nivel superior, nunca visible: las ventanas "solo mensaje"
         // no reciben los avisos de fin de sesión.
         let Ok(_hwnd) = CreateWindowExW(
@@ -92,6 +99,18 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
             crate::cleanup();
             if let Some(app) = APP.get() {
                 app.exit(0);
+            }
+            LRESULT(0)
+        }
+        // Explorer se reinició: volver a ocultar la barra y reservar el dock.
+        m if m != 0 && m == TASKBAR_CREATED.load(Ordering::Relaxed) => {
+            if let Some(app) = APP.get().cloned() {
+                thread::spawn(move || {
+                    // Dar tiempo a que Explorer termine de crear la barra.
+                    thread::sleep(Duration::from_millis(1500));
+                    crate::taskbar::reapply();
+                    crate::restore_layout(&app);
+                });
             }
             LRESULT(0)
         }

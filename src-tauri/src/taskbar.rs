@@ -109,6 +109,15 @@ pub fn hide() {
     start_keeper();
 }
 
+/// Explorer se reinició (al iniciar sesión, tras un cuelgue...): la barra
+/// vuelve en su modo normal. Si Mareola la tenía oculta, se oculta otra vez.
+pub fn reapply() {
+    if HIDDEN.load(Ordering::SeqCst) {
+        set_appbar_state(appbar_state() | ABS_AUTOHIDE);
+        show_all(false);
+    }
+}
+
 pub fn restore() {
     if !HIDDEN.swap(false, Ordering::SeqCst) {
         return;

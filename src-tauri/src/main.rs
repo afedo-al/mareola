@@ -168,6 +168,16 @@ fn main() {
                     eprintln!("[inicio] {e}");
                 }
             }
+            // Si Mareola se cierra por un fallo o se cuelga, Windows la vuelve a
+            // abrir (tras al menos 60 s abierta). También tras reiniciar por
+            // Windows Update. Salir desde la bandeja no cuenta como fallo.
+            #[cfg(not(debug_assertions))]
+            unsafe {
+                use windows::Win32::System::Recovery::{
+                    RegisterApplicationRestart, REGISTER_APPLICATION_RESTART_FLAGS,
+                };
+                let _ = RegisterApplicationRestart(windows::core::w!(""), REGISTER_APPLICATION_RESTART_FLAGS(0));
+            }
             // Primera vez: bienvenida para elegir qué hace la app (nada se toca antes).
             if !settings::get().onboarded {
                 show_welcome_async(app.handle());

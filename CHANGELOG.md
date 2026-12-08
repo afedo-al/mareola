@@ -4,6 +4,9 @@ Todos los cambios importantes de Mareola. El formato sigue [Keep a Changelog](ht
 
 ## [Sin publicar]
 
+### Cambios
+- Arranque más fiable al encender o reiniciar el equipo: Mareola se marca como habilitada en las apps de inicio de Windows (si estuviera desactivada en el Administrador de tareas, Windows no la abriría), Windows la vuelve a abrir si se cierra por un fallo o tras reiniciar por una actualización, y si el Explorador de Windows se reinicia, la barra vuelve a ocultarse y el dock recupera su espacio.
+
 ## [1.0.13] - 2026-12-06
 
 ### Cambios

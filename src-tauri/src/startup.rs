@@ -2,15 +2,22 @@
 //!
 //! Se usa la clave de usuario `HKCU\...\CurrentVersion\Run` (no necesita
 //! permisos de administrador y aparece en Administrador de tareas → Inicio).
+//! Además se marca como habilitada en `StartupApproved`: es donde el
+//! Administrador de tareas guarda si una app de inicio está desactivada, y si
+//! lo estuviera, Windows ignoraría la clave Run. Mientras «Abrir al iniciar
+//! Windows» esté encendido en Ajustes, Mareola se vuelve a habilitar ahí.
 
 use std::ffi::c_void;
 
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS};
-use windows::Win32::System::Registry::{RegDeleteKeyValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ};
+use windows::Win32::System::Registry::{RegDeleteKeyValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_BINARY, REG_SZ};
 
 const RUN_KEY: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 const VALUE_NAME: PCWSTR = w!("Mareola");
+const APPROVED_KEY: PCWSTR = w!(r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run");
+/// Primer byte 02 = habilitada (03 = desactivada en el Administrador de tareas).
+const APPROVED_ON: [u8; 12] = [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 /// Nombre usado por versiones anteriores; se borra para no dejar entradas viejas.
 const OLD_VALUE_NAME: PCWSTR = w!("DynamicIsland");
 
@@ -39,7 +46,16 @@ pub fn apply(enabled: bool) -> Result<(), String> {
             if status != ERROR_SUCCESS {
                 return Err(format!("no se pudo activar el inicio automático ({})", status.0));
             }
+            let _ = RegSetKeyValueW(
+                HKEY_CURRENT_USER,
+                APPROVED_KEY,
+                VALUE_NAME,
+                REG_BINARY.0,
+                Some(APPROVED_ON.as_ptr() as *const c_void),
+                APPROVED_ON.len() as u32,
+            );
         } else {
+            let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, APPROVED_KEY, VALUE_NAME);
             let status = RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME);
             // Si no existía, ya está desactivado.
             if status != ERROR_SUCCESS && status != ERROR_FILE_NOT_FOUND {
